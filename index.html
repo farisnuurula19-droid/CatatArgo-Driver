@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Catat Argo - Driver</title>
+  <style>
+    :root {
+      --brand: #ee4d2d;
+      --brand-dark: #d73211;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+    .app { width: 100%; max-width: 600px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(135deg, #ee4d2d, #f97316);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .header p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
+    .badge {
+      background: rgba(255,255,255,0.22);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav button {
+      border: none;
+      background: none;
+      padding: 12px 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+    .wrap { padding: 14px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin: 0; }
+
+    .hero { background: #0f172a; color: #fff; border: none; }
+    .hero .lbl { font-size: 12px; color: #94a3b8; }
+    .hero .val { font-size: 28px; font-weight: 800; margin: 4px 0 12px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding-top: 10px;
+    }
+    .in-txt { color: #6ee7b7; font-weight: 700; font-size: 14px; }
+    .out-txt { color: #fca5a5; font-weight: 700; font-size: 14px; }
+    .ord-txt { color: #fde68a; font-weight: 700; font-size: 14px; }
+
+    /* Target Progress */
+    .prog-wrap { margin-bottom: 10px; }
+    .prog-wrap:last-child { margin-bottom: 0; }
+    .prog-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .prog-bar { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.3s ease; }
+    .prog-fill.done { background: var(--green); }
+    .prog-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Toggle */
+    .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .toggle-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .t-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .t-btn.on-in { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .t-btn.on-out { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .t-btn.on-brand { border-color: var(--brand); background: #fff1ee; color: var(--brand); }
+
+    label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14.5px;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--brand); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sec {
+      padding: 7px 11px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-del {
+      padding: 6px 10px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Stat Mini Grid */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-box .s-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-box .s-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+    /* Tx List */
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-title { font-weight: 700; font-size: 14px; }
+    .tx-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .amt-in { color: var(--green); font-weight: 800; font-size: 14px; }
+    .amt-out { color: var(--red); font-weight: 800; font-size: 14px; }
+    .row-btns { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .cat-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>Catat Argo - Driver</h1>
+        <p>Pencatatan ShopeeFood • Online</p>
+      </div>
+      <div class="badge" id="sync-status">Memuat...</div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="active" onclick="openTab('beranda', this)">Beranda</button>
+      <button type="button" onclick="openTab('catat', this)">+ Catat</button>
+      <button type="button" onclick="openTab('rekap', this)">Rekap</button>
+      <button type="button" onclick="openTab('riwayat', this)">Riwayat</button>
+    </div>
+
+    <div class="wrap">
+      <!-- ==================== BERANDA ==================== -->
+      <div id="tab-beranda" class="tab active">
+        <div class="card hero">
+          <div class="lbl">Laba Bersih Hari Ini (<span id="lbl-today"></span>)</div>
+          <div class="val" id="today-net">Rp 0</div>
+          <div class="hero-grid">
+            <div>
+              <div class="lbl">Pemasukan</div>
+              <div class="in-txt" id="today-in">Rp 0</div>
+            </div>
+            <div>
+              <div class="lbl">Pengeluaran</div>
+              <div class="out-txt" id="today-out">Rp 0</div>
+            </div>
+            <div>
+              <div class="lbl">Order</div>
+              <div class="ord-txt" id="today-ord">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Progress -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Target Laba Bersih</h2>
+            <button type="button" class="btn-sec" onclick="toggleTargetEdit()">Atur Target</button>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-top">
+              <span>Target Harian</span>
+              <span id="tg-day-txt">Rp 0 / Rp 150.000</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" id="tg-day-bar" style="width:0%"></div></div>
+            <div class="prog-sub" id="tg-day-sub">0% tercapai</div>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-top">
+              <span>Target Bulanan</span>
+              <span id="tg-mon-txt">Rp 0 / Rp 4.000.000</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" id="tg-mon-bar" style="width:0%"></div></div>
+            <div class="prog-sub" id="tg-mon-sub">0% tercapai</div>
+          </div>
+
+          <div id="tg-edit-box" style="display:none;border-top:1px solid var(--border);margin-top:10px;padding-top:8px;">
+            <div class="grid-2">
+              <div>
+                <label style="margin-top:0;">Target Harian (Rp)</label>
+                <input type="number" id="in-tg-day" min="0" step="10000">
+              </div>
+              <div>
+                <label style="margin-top:0;">Target Bulanan (Rp)</label>
+                <input type="number" id="in-tg-mon" min="0" step="50000">
+              </div>
+            </div>
+            <button type="button" class="btn-primary" style="margin-top:10px;padding:10px;" onclick="simpanTarget()">Simpan Target</button>
+          </div>
+        </div>
+
+        <!-- Transaksi Terbaru -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Transaksi Terbaru</h2>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-sec" onclick="loadFromSheets()">Refresh</button>
+              <button type="button" class="btn-sec" onclick="exportCSV()">CSV</button>
+            </div>
+          </div>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+
+      <!-- ==================== CATAT ==================== -->
+      <div id="tab-catat" class="tab">
+        <div class="card">
+          <h2 class="card-title" id="form-title" style="margin-bottom:10px;">Catat Transaksi Baru</h2>
+          <form id="tx-form">
+            <div class="toggle">
+              <button type="button" id="btn-in" class="t-btn on-in" onclick="setJenis('pemasukan')">+ Pemasukan</button>
+              <button type="button" id="btn-out" class="t-btn" onclick="setJenis('pengeluaran')">- Pengeluaran</button>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label>Tanggal</label>
+                <input type="date" id="f-date" required>
+              </div>
+              <div>
+                <label>Metode</label>
+                <select id="f-metode">
+                  <option value="Tunai">Tunai</option>
+                  <option value="ShopeePay">ShopeePay</option>
+                  <option value="Transfer / QRIS">Transfer / QRIS</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Kategori</label>
+            <select id="f-cat"></select>
+
+            <div class="grid-2">
+              <div>
+                <label>Nominal (Rp)</label>
+                <input type="number" id="f-nom" placeholder="25000" min="1" required>
+              </div>
+              <div id="wrap-order">
+                <label>Jumlah Order</label>
+                <input type="number" id="f-ord" placeholder="0" min="0" value="0">
+              </div>
+            </div>
+
+            <label>Catatan (opsional)</label>
+            <input type="text" id="f-note" placeholder="Contoh: Pertalite 2L, orderan siang">
+
+            <button type="submit" id="btn-save" class="btn-primary">Simpan ke Google Sheets</button>
+            <button type="button" id="btn-cancel" class="btn-sec" style="width:100%;margin-top:8px;display:none;" onclick="batalEdit()">Batal Edit</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== REKAP ==================== -->
+      <div id="tab-rekap" class="tab">
+        <div class="card">
+          <div class="toggle-3">
+            <button type="button" id="rp-harian" class="t-btn on-brand" onclick="setPeriode('harian')">Harian</button>
+            <button type="button" id="rp-mingguan" class="t-btn" onclick="setPeriode('mingguan')">Mingguan</button>
+            <button type="button" id="rp-bulanan" class="t-btn" onclick="setPeriode('bulanan')">Bulanan</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;text-align:center;" id="rp-label"></div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="s-lbl">Total Pemasukan</div>
+              <div class="s-val" style="color:var(--green);" id="rp-in">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Total Pengeluaran</div>
+              <div class="s-val" style="color:var(--red);" id="rp-out">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Laba Bersih</div>
+              <div class="s-val" id="rp-net">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Total Order</div>
+              <div class="s-val" style="color:var(--blue);" id="rp-ord">0 order</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px;color:var(--muted);text-align:center;" id="rp-avg"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Rincian Pemasukan per Kategori</h2>
+          <div id="rp-cat-in"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Rincian Pengeluaran per Kategori</h2>
+          <div id="rp-cat-out"></div>
+        </div>
+      </div>
+
+      <!-- ==================== RIWAYAT ==================== -->
+      <div id="tab-riwayat" class="tab">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Semua Riwayat</h2>
+            <button type="button" class="btn-del" onclick="hapusSemua()">Hapus Semua</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select id="fil-jenis" onchange="renderHistory()">
+              <option value="semua">Semua Jenis</option>
+              <option value="pemasukan">Pemasukan saja</option>
+              <option value="pengeluaran">Pengeluaran saja</option>
+            </select>
+            <input type="text" id="fil-cari" placeholder="Cari kategori/catatan..." oninput="renderHistory()">
+          </div>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw7kcfcaZXtOcDlocPJWlzXbm9V3dA6uARDBvCdCgUkH33835fNdXgPjEkGQwSuhlFp/exec';
+
+    const CATS = {
+      pemasukan: ['Order / Ongkir', 'Tip Customer', 'Insentif / Bonus', 'Lainnya'],
+      pengeluaran: ['Bensin', 'Parkir', 'Makan / Minum', 'Kuota / Pulsa', 'Servis / Oli', 'Lainnya']
+    };
+
+    let data = [];
+    let jenis = 'pemasukan';
+    let periode = 'harian';
+    let editId = null;
+
+    let targets = JSON.parse(localStorage.getItem('cf_targets') || '{"daily":150000,"monthly":4000000}');
+
+    const today = () => {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    };
+    const rp = (n) => (n < 0 ? '-' : '') + 'Rp ' + Math.abs(Math.round(Number(n || 0))).toLocaleString('id-ID');
+
+    function setStatus(txt) {
+      document.getElementById('sync-status').textContent = txt;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2200);
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (name === 'rekap') renderRekap();
+      if (name === 'riwayat') renderHistory();
+    }
+
+    function setJenis(j) {
+      jenis = j;
+      document.getElementById('btn-in').className = 't-btn' + (j === 'pemasukan' ? ' on-in' : '');
+      document.getElementById('btn-out').className = 't-btn' + (j === 'pengeluaran' ? ' on-out' : '');
+      document.getElementById('f-cat').innerHTML = CATS[j].map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('wrap-order').style.display = j === 'pemasukan' ? 'block' : 'none';
+      if (j === 'pengeluaran') document.getElementById('f-ord').value = 0;
+    }
+
+    function setPeriode(p) {
+      periode = p;
+      ['harian', 'mingguan', 'bulanan'].forEach(k => {
+        document.getElementById('rp-' + k).className = 't-btn' + (k === p ? ' on-brand' : '');
+      });
+      renderRekap();
+    }
+
+    function toggleTargetEdit() {
+      const box = document.getElementById('tg-edit-box');
+      const show = box.style.display === 'none';
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('in-tg-day').value = targets.daily;
+        document.getElementById('in-tg-mon').value = targets.monthly;
+      }
+    }
+
+    function simpanTarget() {
+      const d = Number(document.getElementById('in-tg-day').value) || 0;
+      const m = Number(document.getElementById('in-tg-mon').value) || 0;
+      targets = { daily: d, monthly: m };
+      localStorage.setItem('cf_targets', JSON.stringify(targets));
+      document.getElementById('tg-edit-box').style.display = 'none';
+      renderAll();
+      toast('Target berhasil disimpan');
+    }
+
+    async function loadFromSheets() {
+      setStatus('Sinkron...');
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.data)) {
+          data = json.data.map(t => ({
+            id: String(t.id),
+            tanggal: String(t.tanggal).slice(0, 10),
+            jenis: String(t.jenis),
+            kategori: String(t.kategori),
+            nominal: Number(t.nominal) || 0,
+            order: Number(t.order) || 0,
+            metode: String(t.metode || 'Tunai'),
+            catatan: String(t.catatan || '')
+          }));
+          data.sort((a, b) => (a.tanggal < b.tanggal ? 1 : (a.tanggal > b.tanggal ? -1 : Number(b.id) - Number(a.id))));
+          renderAll();
+          setStatus('Tersambung');
+        }
+      } catch (err) {
+        setStatus('Offline / Gagal');
+        toast('Gagal mengambil data dari Sheets');
+      }
+    }
+
+    async function sendPost(payload) {
+      setStatus('Menyimpan...');
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      setStatus('Tersambung');
+    }
+
+    function makeTxHtml(list) {
+      if (!list.length) return '<div class="empty">Belum ada catatan transaksi.</div>';
+      return list.map(t => `
+        <div class="tx-row">
+          <div>
+            <div class="tx-title">${t.kategori}</div>
+            <div class="tx-sub">
+              ${t.tanggal} • ${t.metode}${t.order > 0 ? ' • ' + t.order + ' order' : ''}${t.catatan ? '<br>' + t.catatan : ''}
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="${t.jenis === 'pemasukan' ? 'amt-in' : 'amt-out'}">
+              ${t.jenis === 'pemasukan' ? '+' : '-'}${rp(t.nominal).replace('-', '')}
+            </div>
+            <div class="row-btns">
+              <button type="button" class="btn-sec" onclick="mulaiEdit('${t.id}')">Edit</button>
+              <button type="button" class="btn-del" onclick="hapus('${t.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const tgl = today();
+      const bln = tgl.slice(0, 7);
+      document.getElementById('lbl-today').textContent = tgl;
+
+      let dIn = 0, dOut = 0, dOrd = 0, mIn = 0, mOut = 0;
+      data.forEach(t => {
+        if (t.tanggal === tgl) {
+          if (t.jenis === 'pemasukan') { dIn += t.nominal; dOrd += t.order; }
+          else dOut += t.nominal;
+        }
+        if (t.tanggal.slice(0, 7) === bln) {
+          if (t.jenis === 'pemasukan') mIn += t.nominal;
+          else mOut += t.nominal;
+        }
+      });
+
+      const dNet = dIn - dOut;
+      const mNet = mIn - mOut;
+
+      document.getElementById('today-net').textContent = rp(dNet);
+      document.getElementById('today-in').textContent = rp(dIn);
+      document.getElementById('today-out').textContent = rp(dOut);
+      document.getElementById('today-ord').textContent = dOrd;
+
+      // Target harian
+      const dp = targets.daily > 0 ? Math.min(100, Math.max(0, Math.round((dNet / targets.daily) * 100))) : 0;
+      document.getElementById('tg-day-txt').textContent = `${rp(dNet)} / ${rp(targets.daily)}`;
+      document.getElementById('tg-day-bar').style.width = dp + '%';
+      document.getElementById('tg-day-bar').className = 'prog-fill' + (dp >= 100 ? ' done' : '');
+      document.getElementById('tg-day-sub').textContent = dp >= 100 ? 'Target harian tercapai! Mantap!' : `${dp}% tercapai (kurang ${rp(Math.max(0, targets.daily - dNet))})`;
+
+      // Target bulanan
+      const mp = targets.monthly > 0 ? Math.min(100, Math.max(0, Math.round((mNet / targets.monthly) * 100))) : 0;
+      document.getElementById('tg-mon-txt').textContent = `${rp(mNet)} / ${rp(targets.monthly)}`;
+      document.getElementById('tg-mon-bar').style.width = mp + '%';
+      document.getElementById('tg-mon-bar').className = 'prog-fill' + (mp >= 100 ? ' done' : '');
+      document.getElementById('tg-mon-sub').textContent = mp >= 100 ? 'Target bulanan tercapai!' : `${mp}% tercapai (kurang ${rp(Math.max(0, targets.monthly - mNet))})`;
+
+      document.getElementById('recent-list').innerHTML = makeTxHtml(data.slice(0, 5));
+      renderRekap();
+      renderHistory();
+    }
+
+    function renderRekap() {
+      const tgl = today();
+      const now = new Date(tgl + 'T00:00:00');
+      const weekAgo = new Date(now.getTime() - 6 * 86400000);
+      const weekStr = weekAgo.getFullYear() + '-' + String(weekAgo.getMonth()+1).padStart(2,'0') + '-' + String(weekAgo.getDate()).padStart(2,'0');
+      const bln = tgl.slice(0, 7);
+
+      let filtered = [];
+      if (periode === 'harian') {
+        filtered = data.filter(t => t.tanggal === tgl);
+        document.getElementById('rp-label').textContent = `Periode: Hari Ini (${tgl})`;
+      } else if (periode === 'mingguan') {
+        filtered = data.filter(t => t.tanggal >= weekStr && t.tanggal <= tgl);
+        document.getElementById('rp-label').textContent = `Periode: 7 Hari Terakhir (${weekStr} s/d ${tgl})`;
+      } else {
+        filtered = data.filter(t => t.tanggal.slice(0, 7) === bln);
+        document.getElementById('rp-label').textContent = `Periode: Bulan Ini (${bln})`;
+      }
+
+      let sIn = 0, sOut = 0, sOrd = 0;
+      const catIn = {}, catOut = {};
+
+      filtered.forEach(t => {
+        if (t.jenis === 'pemasukan') {
+          sIn += t.nominal;
+          sOrd += t.order;
+          catIn[t.kategori] = (catIn[t.kategori] || 0) + t.nominal;
+        } else {
+          sOut += t.nominal;
+          catOut[t.kategori] = (catOut[t.kategori] || 0) + t.nominal;
+        }
+      });
+
+      document.getElementById('rp-in').textContent = rp(sIn);
+      document.getElementById('rp-out').textContent = rp(sOut);
+      document.getElementById('rp-net').textContent = rp(sIn - sOut);
+      document.getElementById('rp-ord').textContent = sOrd + ' order';
+      document.getElementById('rp-avg').textContent = sOrd > 0
+        ? `Rata-rata pemasukan per order: ${rp(sIn / sOrd)}`
+        : 'Belum ada jumlah order tercatat di periode ini';
+
+      const renderCat = (obj, color) => {
+        const keys = Object.keys(obj).sort((a, b) => obj[b] - obj[a]);
+        if (!keys.length) return '<div class="empty" style="padding:8px 0;">Tidak ada data</div>';
+        return keys.map(k => `<div class="cat-row"><span>${k}</span><strong style="color:${color};">${rp(obj[k])}</strong></div>`).join('');
+      };
+
+      document.getElementById('rp-cat-in').innerHTML = renderCat(catIn, 'var(--green)');
+      document.getElementById('rp-cat-out').innerHTML = renderCat(catOut, 'var(--red)');
+    }
+
+    function renderHistory() {
+      const fj = document.getElementById('fil-jenis').value;
+      const q = document.getElementById('fil-cari').value.trim().toLowerCase();
+      const filtered = data.filter(t => {
+        if (fj !== 'semua' && t.jenis !== fj) return false;
+        if (q) {
+          const hay = (t.kategori + ' ' + t.catatan + ' ' + t.metode + ' ' + t.tanggal).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('history-list').innerHTML = makeTxHtml(filtered);
+    }
+
+    document.getElementById('tx-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true;
+
+      const obj = {
+        id: editId || String(Date.now()),
+        tanggal: document.getElementById('f-date').value || today(),
+        jenis: jenis,
+        kategori: document.getElementById('f-cat').value,
+        nominal: Number(document.getElementById('f-nom').value),
+        order: jenis === 'pemasukan' ? (Number(document.getElementById('f-ord').value) || 0) : 0,
+        metode: document.getElementById('f-metode').value,
+        catatan: document.getElementById('f-note').value.trim()
+      };
+
+      try {
+        if (editId) {
+          const i = data.findIndex(x => x.id === editId);
+          if (i !== -1) data[i] = obj;
+          await sendPost({ action: 'edit', item: obj });
+          toast('Perubahan tersimpan ke Sheets');
+          batalEdit();
+        } else {
+          data.unshift(obj);
+          await sendPost({ action: 'add', item: obj });
+          document.getElementById('f-nom').value = '';
+          document.getElementById('f-ord').value = '0';
+          document.getElementById('f-note').value = '';
+          toast('Berhasil disimpan ke Sheets');
+        }
+        data.sort((a, b) => (a.tanggal < b.tanggal ? 1 : (a.tanggal > b.tanggal ? -1 : Number(b.id) - Number(a.id))));
+        renderAll();
+      } catch (err) {
+        toast('Gagal menyimpan, cek koneksi');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function mulaiEdit(id) {
+      const t = data.find(x => x.id === id);
+      if (!t) return;
+      editId = t.id;
+      setJenis(t.jenis);
+      document.getElementById('form-title').textContent = 'Edit Transaksi';
+      document.getElementById('f-date').value = t.tanggal;
+      document.getElementById('f-cat').value = t.kategori;
+      document.getElementById('f-nom').value = t.nominal;
+      document.getElementById('f-ord').value = t.order || 0;
+      document.getElementById('f-metode').value = t.metode || 'Tunai';
+      document.getElementById('f-note').value = t.catatan || '';
+      document.getElementById('btn-save').textContent = 'Simpan Perubahan';
+      document.getElementById('btn-cancel').style.display = 'block';
+      openTab('catat', document.querySelectorAll('.nav button')[1]);
+    }
+
+    function batalEdit() {
+      editId = null;
+      document.getElementById('form-title').textContent = 'Catat Transaksi Baru';
+      document.getElementById('tx-form').reset();
+      document.getElementById('f-date').value = today();
+      setJenis('pemasukan');
+      document.getElementById('btn-save').textContent = 'Simpan ke Google Sheets';
+      document.getElementById('btn-cancel').style.display = 'none';
+    }
+
+    async function hapus(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      data = data.filter(x => x.id !== id);
+      renderAll();
+      await sendPost({ action: 'delete', id: id });
+      toast('Transaksi dihapus');
+    }
+
+    async function hapusSemua() {
+      if (!data.length) return;
+      if (!confirm('Hapus semua catatan di Google Sheets?')) return;
+      data = [];
+      renderAll();
+      await sendPost({ action: 'clear' });
+      toast('Semua data dihapus');
+    }
+
+    function exportCSV() {
+      if (!data.length) return toast('Belum ada data');
+      const rows = [['Tanggal', 'Jenis', 'Kategori', 'Nominal', 'Order', 'Metode', 'Catatan']];
+      data.forEach(t => rows.push([t.tanggal, t.jenis, t.kategori, t.nominal, t.order, t.metode, t.catatan]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'catat-argo-driver-' + today() + '.csv';
+      a.click();
+    }
+
+    document.getElementById('f-date').value = today();
+    setJenis('pemasukan');
+    loadFromSheets();
+  </script>
+</body>
+</html>
